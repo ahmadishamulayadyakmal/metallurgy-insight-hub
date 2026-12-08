@@ -110,7 +110,8 @@ Never quote PLITH as a carbonate price. Full note in
 ## How to run
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+# Windows: .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
 # the hub
 .venv/bin/streamlit run app/app.py
@@ -130,29 +131,63 @@ library only.
 
 ## Files
 
-- `app/app.py` — Streamlit hub: headline dashboard, repo table, shared-numbers table, lithium note, full consistency report.
+- `app/app.py` — Streamlit hub: overview KPIs, headline cards, shared-numbers list, difference findings, agreements, lithium note.
+- `app/style.css` — the design system: colour tokens, type scale, components, print and reduced-motion rules.
+- `app/hub_data.py` — CSV loaders and the parser that turns `outputs/consistency_report.md` into findings.
 - `data/headlines.csv` — one row per repo: case, GitHub URL, headline, source, year, local path.
 - `data/data_dictionary.csv` / `data/data_dictionary.md` — every key number used in more than one repo, with the value each repo uses, source + vintage, and whether they agree.
 - `src/check_consistency.py` — the checker. Reads the 9 local repos' data files and flags same-number differences.
 - `outputs/consistency_report.md` — the checker's actual output (60 comparisons, generated 2026-12-03).
 - `tests/test_hub.py` — pytest smoke tests, including a Streamlit AppTest run.
 
-## Publishing
+## The dashboard
 
-No GitHub repo exists for this hub yet, and none was created here.
-To publish, the user creates it (the hub cannot create repos):
+The hub answers one question — *can I quote this number?* — so the page is
+ordered by that question, not by repo:
 
-1. On GitHub, create a new repository named **`metallurgy-insight-hub`**,
-   visibility **Public**, **empty — no README, no .gitignore, no licence**.
-2. Then, from this directory:
-   ```bash
-   git init
-   git add .
-   git commit -m "Metallurgy Insight Hub: dashboard across 9 business-insight repos"
-   git branch -M main
-   git remote add origin https://github.com/ahmadishamulayadyakmal/metallurgy-insight-hub.git
-   git push -u origin main
-   ```
+1. **Overview** — five KPI tiles (repos, comparisons, agreements, findings
+   needing a decision, coverage gaps) and one stacked bar showing all 60
+   comparisons by outcome.
+2. **Read before quoting** — the lithium-metal callout sits above the data,
+   where a reader cannot miss it.
+3. **Headline dashboard** — nine cards, filterable by theme and searchable.
+   Each card leads with the first clause of the repo's headline and keeps the
+   remaining clauses underneath, unchanged.
+4. **Shared numbers** — every cross-repo number with each repo's value, the
+   source vintage and a verdict badge. Filters: *Needs attention*, *Coverage
+   gaps*, *Agree*.
+5. **Differences** — the report's findings as expandable rows, sorted by
+   severity, each keeping the file and vintage per repo, the verdict, and the
+   note on which figure to use. The 32 clean agreements sit in one collapsed
+   disclosure at the end.
+
+Design notes:
+
+- **Tokens over hex** — the palette lives in `.streamlit/config.toml` (for
+  Streamlit's own widgets) and in `app/style.css` as CSS custom properties.
+  One accent (deep teal), one warm neutral paper, and six semantic pairs for
+  the verdicts.
+- **Mobile first** — single column from 320px, two card columns at 700px,
+  three at 1060px. The four-column findings table becomes stacked repo cards
+  below 640px rather than scrolling sideways.
+- **Accessible** — body text ≥ 4.5:1 and UI text ≥ 3:1 against its own
+  background; status is never colour-only (each badge carries its word);
+  native `<details>`/`<summary>` for disclosure, visible focus rings, real
+  heading order, `aria-label` on the comparison bar, and reduced-motion
+  support. The page is pinned to the light theme so those contrasts hold.
+- **No new runtime** — Streamlit is still the only dependency. The bar, the
+  badges and the cards are HTML and CSS, not a charting library.
+
+## Deploying
+
+The app is a standard Streamlit entry point, so it runs anywhere Streamlit
+runs. On Streamlit Community Cloud: point a new app at this repo, branch
+`main`, main file `app/app.py`. `.streamlit/config.toml` carries the theme,
+so the hosted app matches the local one.
+
+The stylesheet is read from disk on every rerun, so editing
+`app/style.css` shows up on the next interaction without restarting the
+server. Editing `app/hub_data.py` needs a restart.
 
 ## Limitations
 
@@ -161,7 +196,6 @@ To publish, the user creates it (the hub cannot create repos):
   that `data/headlines.csv` still matches.
 - The checker compares values as recorded in the repos' data files; it
   does not re-download or re-verify the underlying sources.
-- The `.venv/` directory is local tooling and is not part of the content
-  to push; add it to `.gitignore` if one is created at publish time
-  (or delete it — `requirements.txt` rebuilds it).
+- The `.venv/` directory is local tooling and is git-ignored;
+  `requirements.txt` rebuilds it.
 - Streamlit is the only runtime dependency.

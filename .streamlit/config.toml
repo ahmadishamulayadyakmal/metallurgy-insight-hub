@@ -1,0 +1,12 @@
+# Streamlit's own widgets (pills, inputs, focus rings) read these values, so the
+# brand colour is defined once here and mirrored as CSS tokens in app/theme.py.
+[theme]
+base = "light"
+primaryColor = "#0e5b63"
+backgroundColor = "#f6f5f1"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#14171a"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
