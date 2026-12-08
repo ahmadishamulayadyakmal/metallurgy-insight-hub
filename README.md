@@ -5,10 +5,7 @@ industry — Indonesia, China, and the world. The hub links all nine repos,
 presents their headline numbers with source and year, and — most
 importantly — checks whether the numbers the repos share actually agree.
 
-**Built locally only. Nothing in this repo has been pushed anywhere.**
-To publish it, create an empty public GitHub repo named
-`metallurgy-insight-hub` (no README) and push this directory to it
-(see [Publishing](#publishing) below).
+Published at [github.com/ahmadishamulayadyakmal/metallurgy-insight-hub](https://github.com/ahmadishamulayadyakmal/metallurgy-insight-hub).
 
 ## The nine repos
 
@@ -137,22 +134,17 @@ library only.
 - `outputs/consistency_report.md` — the checker's actual output (60 comparisons, generated 2026-12-03).
 - `tests/test_hub.py` — pytest smoke tests, including a Streamlit AppTest run.
 
-## Publishing
+## Repository
 
-No GitHub repo exists for this hub yet, and none was created here.
-To publish, the user creates it (the hub cannot create repos):
+This repository is public. To get a local copy:
 
-1. On GitHub, create a new repository named **`metallurgy-insight-hub`**,
-   visibility **Public**, **empty — no README, no .gitignore, no licence**.
-2. Then, from this directory:
-   ```bash
-   git init
-   git add .
-   git commit -m "Metallurgy Insight Hub: dashboard across 9 business-insight repos"
-   git branch -M main
-   git remote add origin https://github.com/ahmadishamulayadyakmal/metallurgy-insight-hub.git
-   git push -u origin main
-   ```
+```bash
+git clone https://github.com/ahmadishamulayadyakmal/metallurgy-insight-hub.git
+cd metallurgy-insight-hub
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+```
+
+`.github/workflows/ci.yml` runs the test suite on every push and pull request. The consistency checker still needs the nine sibling repos locally, so run it manually after they change.
 
 ## Limitations
 
