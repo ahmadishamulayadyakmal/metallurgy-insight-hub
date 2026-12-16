@@ -1,3 +1,5 @@
+> **Archived. The projects listed here moved into 12 repos; start at https://github.com/ahmadishamulayadyakmal.**
+
 # Metallurgy Insight Hub
 
 One dashboard across nine business-insight repos on the metallurgy
